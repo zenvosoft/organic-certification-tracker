@@ -1,0 +1,13 @@
+{{define "content"}}
+<div class="page-head"><h1>Overview</h1><div class="actions">{{if can $ "operator"}}<a class="button" href="/lots/new">Receive goods</a><a class="button ghost" href="/lots/process">Record processing</a>{{end}}</div></div>
+{{if .D.Nothing}}<section class="card"><h2>Begin here</h2><ol class="steps"><li><a href="/standards">Load or enter the standard</a> you are certified for.</li><li><a href="/products">Add the crops and products</a> you grow, buy and sell.</li><li><a href="/operators">Add your own company</a>, your farms and your suppliers, each with its certificate.</li><li><a href="/fields">Enter the fields</a> with the day on which their conversion began.</li></ol></section>{{end}}
+<div class="stats">
+<div class="stat{{if .D.Blocked}} bad{{end}}"><strong>{{len .D.Blocked}}</strong><span>Blocked lots</span></div>
+<div class="stat{{if .D.Tell}} bad{{end}}"><strong>{{len .D.Tell}}</strong><span>Sales with a customer to inform</span></div>
+<div class="stat {{if .D.Bad}}bad{{else}}good{{end}}"><strong>{{len .D.Bad}}</strong><span>Without a valid certificate</span></div>
+<div class="stat{{if .D.Ending}} warn{{end}}"><strong>{{len .D.Ending}}</strong><span>Certificates that end within {{.D.Settings.WarnDays}} days</span></div>
+<div class="stat{{if .D.Deviations}} warn{{end}}"><strong>{{len .D.Deviations}}</strong><span>Open deviations</span></div>
+<div class="stat"><strong>{{num .D.OrganicArea}} / {{num .D.TotalArea}}</strong><span>Hectares past conversion today</span></div>
+</div>
+{{range .D.Tables}}{{template "table" .}}{{else}}{{if not .D.Nothing}}<p class="notice good">Nothing needs attention today.</p>{{end}}{{end}}
+{{end}}

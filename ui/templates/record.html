@@ -1,0 +1,8 @@
+{{define "content"}}
+<div class="page-head"><div><h1>{{.D.Title}} {{template "cell" .D.Status}}</h1>{{if .D.Sub}}<p class="hint sub">{{.D.Sub}}</p>{{end}}</div>{{template "links" .D.Links}}</div>
+{{template "notices" .D.Notices}}
+{{template "facts" .D.Facts}}
+{{range .D.Tables}}{{template "table" .}}{{end}}
+{{template "panels" $}}
+{{template "history" .D.History}}
+{{end}}

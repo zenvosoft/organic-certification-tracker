@@ -1,0 +1,13 @@
+{{define "claim"}}{{if .Blocked}}{{badge "bad" "Blocked"}}{{else if eq .Claim "organic"}}{{badge "good" "Organic"}}{{else if eq .Claim "conversion"}}{{badge "warn" "In conversion"}}{{else}}{{badge "muted" "Not organic"}}{{end}}{{end}}
+{{define "node"}}<li><a href="/lots/{{.Row.Lot.ID}}">{{.Row.Lot.Code}}</a> {{num .Quantity}} kg {{.Row.Commodity.Name}} {{template "claim" .Row.Lot}}<br><span class="hint">{{if .Field.Planting.ID}}Field <a href="/fields/{{.Field.Field.ID}}">{{.Field.Field.Code}}</a> of {{.Row.Operator.Name}}, sown {{.Field.Planting.Sown.String}}, harvested {{.Row.Lot.Day.String}}{{else if .Row.Operator.ID}}Bought from {{.Row.Operator.Name}} on {{.Row.Lot.Day.String}}{{else}}Processed on {{.Row.Lot.Day.String}}{{end}}</span>{{if .Next}}<ul>{{range .Next}}{{template "node" .}}{{end}}</ul>{{end}}</li>{{end}}
+{{define "content"}}
+<div class="page-head"><div><h1>{{.D.Title}} {{template "cell" .D.Status}}</h1><p class="hint sub">{{.D.Sub}}</p></div>{{template "links" .D.Links}}</div>
+{{template "notices" .D.Notices}}
+{{template "facts" .D.Facts}}
+<div class="grid two"><section class="card"><h2>Where it came from</h2><ul class="tree">{{template "node" .D.V.Back}}</ul></section>
+<section class="card"><h2>What was made from it</h2>{{if .D.V.Forward.Next}}<ul class="tree">{{range .D.V.Forward.Next}}{{template "node" .}}{{end}}</ul>{{else}}<p class="hint">Nothing was made from this lot.</p>{{end}}</section></div>
+{{range .D.Tables}}{{template "table" .}}{{end}}
+{{if .D.V.Sales}}<h2>Customers who received it, also inside other lots</h2><div class="table-wrap"><table class="sales"><thead><tr><th>Day</th><th>Customer</th><th>Lot</th><th class="num">kg</th><th>Sold as</th><th>Informed</th></tr></thead><tbody>{{range .D.V.Sales}}<tr><td class="tight">{{.Move.Day.String}}</td><td>{{.Move.Customer}}<br><span class="hint">{{.Move.Document}}</span></td><td class="tight"><a href="/lots/{{.Row.Lot.ID}}">{{.Row.Lot.Code}}</a></td><td class="num">{{num .Move.Quantity}}</td><td>{{if eq .Move.Claim "organic"}}{{badge "good" "Organic"}}{{else if eq .Move.Claim "conversion"}}{{badge "warn" "In conversion"}}{{else}}{{badge "muted" "Not organic"}}{{end}}</td><td>{{if .Bad}}{{if can $ "operator"}}<form method="post" action="/sales/{{.Move.ID}}/told" class="say">{{csrf $}}<input name="how" maxlength="200" required aria-label="How the customer was told" placeholder="How the customer was told"><button type="submit">Save</button></form>{{else}}{{badge "bad" "To inform"}}{{end}}{{else if .Move.Recall}}{{.Move.Recall}}{{else}}not needed{{end}}</td></tr>{{end}}</tbody></table></div>{{end}}
+{{template "panels" $}}
+{{template "history" .D.History}}
+{{end}}

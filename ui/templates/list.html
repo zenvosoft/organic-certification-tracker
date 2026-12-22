@@ -1,0 +1,7 @@
+{{define "content"}}
+<div class="page-head"><h1>{{.D.Title}}</h1><div class="actions">{{range .D.Links}}<a class="button{{if not .Main}} ghost{{end}}" href="{{.Href}}">{{.Label}}</a>{{end}}<a class="button ghost" href="{{.D.Export}}">Export CSV</a></div></div>
+{{if .D.Intro}}<p class="hint">{{.D.Intro}}</p>{{end}}
+{{if .D.Fields}}<form method="get" class="filters">{{template "fields" .D}}<button type="submit">Show</button></form>{{end}}
+{{template "table" .D.Table}}
+{{pager .D.Pager}}
+{{end}}

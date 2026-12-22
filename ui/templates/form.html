@@ -1,0 +1,6 @@
+{{define "content"}}
+<h1>{{.D.Title}}</h1>
+{{if .D.Intro}}<p class="hint">{{.D.Intro}}</p>{{end}}
+<form method="post" class="card"{{if .D.Multi}} enctype="multipart/form-data"{{end}}>{{csrf $}}{{formerror .D.F}}<div class="form-grid">{{template "fields" .D}}</div>
+<button type="submit">{{.D.Button}}</button>{{if .D.Cancel}} <a class="button ghost" href="{{.D.Cancel}}">Cancel</a>{{end}}</form>
+{{end}}

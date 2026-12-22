@@ -1,0 +1,10 @@
+{{define "content"}}
+<h1>Record processing</h1>
+<p class="hint">Lots go in, a new lot comes out. It is organic when at least {{num .D.Share}} % of its agricultural ingredients are organic.</p>
+<form method="post" action="/lots/process">{{csrf $}}{{formerror .D.F}}
+<section class="card"><div class="form-grid">{{template "fields" .D}}</div></section>
+<h2>Lots used</h2>
+{{if .D.Free}}<div class="table-wrap"><table><thead><tr><th>Lot</th><th>Product</th><th>State</th><th class="num">Left, kg</th><th>Used, kg</th></tr></thead><tbody>{{range .D.Free}}{{$name := printf "lot%d" .Lot.ID}}<tr><td><a href="/lots/{{.Lot.ID}}">{{.Lot.Code}}</a></td><td>{{.Commodity.Label}}</td><td>{{if eq .Lot.Claim "organic"}}{{badge "good" "Organic"}}{{else if eq .Lot.Claim "conversion"}}{{badge "warn" "In conversion"}}{{else}}{{badge "muted" "Not organic"}}{{end}}</td><td class="num">{{num .Left}}</td><td><input class="qty" type="number" step="any" min="0" name="{{$name}}" value="{{$.D.F.Get $name}}" aria-label="Used of lot {{.Lot.Code}}">{{with index $.D.F.Errors $name}}<br><span class="field-error">{{.}}</span>{{end}}</td></tr>{{end}}</tbody></table></div>{{else}}<p class="notice warn">No free lot is in stock.</p>{{end}}
+<p class="hint">Blocked lots are not offered.</p>
+<button type="submit">Save the lot</button> <a class="button ghost" href="/lots">Cancel</a></form>
+{{end}}

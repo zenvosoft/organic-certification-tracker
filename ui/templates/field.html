@@ -1,0 +1,8 @@
+{{define "content"}}
+<div class="page-head"><div><h1>{{.D.Title}} {{template "cell" .D.Status}}</h1><p class="hint sub">{{.D.Sub}}</p></div>{{template "links" .D.Links}}</div>
+{{template "notices" .D.Notices}}
+{{if .D.Bars}}<section class="card"><h2>Conversion</h2>{{range .D.Bars}}<div class="conv"><p><strong>{{.Until.String}}</strong> {{.Label}}</p><progress value="{{.Done}}" max="{{.All}}"></progress><span class="hint">{{if .Reached}}{{badge "good" "Reached"}}{{else}}{{.Done}} of {{.All}} days{{end}}</span></div>{{end}}</section>{{else}}<p class="notice warn">No conversion was started. Everything harvested here is not organic.</p>{{end}}
+{{template "facts" .D.Facts}}
+{{range .D.Tables}}{{template "table" .}}{{end}}
+{{template "history" .D.History}}
+{{end}}

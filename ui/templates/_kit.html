@@ -1,0 +1,17 @@
+{{define "cell"}}{{if .Badge}}{{if .Href}}<a href="{{.Href}}">{{badge .Badge .Text}}</a>{{else}}{{badge .Badge .Text}}{{end}}{{else if .Href}}<a href="{{.Href}}">{{.Text}}</a>{{else}}{{.Text}}{{end}}{{if .Sub}}<br><span class="hint">{{.Sub}}</span>{{end}}{{end}}
+
+{{define "table"}}{{if .Title}}<h2>{{.Title}}</h2>{{end}}<div class="table-wrap"><table><thead><tr>{{range .Head}}<th{{if .Num}} class="num"{{end}}>{{.Text}}</th>{{end}}</tr></thead><tbody>{{range .Rows}}<tr>{{range .}}<td class="{{if .Num}}num{{end}}{{if .Tight}} tight{{end}}">{{template "cell" .}}</td>{{end}}</tr>
+{{else}}<tr><td colspan="{{len .Head}}" class="empty">{{.Empty}}</td></tr>{{end}}</tbody></table></div>{{if .Hint}}<p class="hint under">{{.Hint}}</p>{{end}}{{end}}
+
+{{/* fields needs .F and .Fields */}}
+{{define "fields"}}{{$f := .F}}{{range .Fields}}{{if eq .Kind "hidden"}}<input type="hidden" name="{{.Name}}" value="{{$f.Get .Name}}">{{else}}<div class="slot{{if eq .Kind "area"}} wide{{end}}">{{if eq .Kind "select"}}{{if .Req}}{{choose $f .Name .Label .Options "required"}}{{else}}{{choose $f .Name .Label .Options}}{{end}}{{else if eq .Kind "area"}}{{if .Req}}{{textarea $f .Name .Label "required"}}{{else}}{{textarea $f .Name .Label}}{{end}}{{else if eq .Kind "check"}}{{checkbox $f .Name .Label}}{{else if eq .Kind "number"}}{{if .Req}}{{input $f .Name .Label "number" "required" "step=any"}}{{else}}{{input $f .Name .Label "number" "step=any"}}{{end}}{{else}}{{if .Req}}{{input $f .Name .Label .Kind "required"}}{{else}}{{input $f .Name .Label .Kind}}{{end}}{{end}}{{if .Hint}}<p class="hint tip">{{.Hint}}</p>{{end}}</div>{{end}}{{end}}{{end}}
+
+{{define "panels"}}{{if .D.Panels}}<div class="grid two panels">{{range .D.Panels}}<section class="card"><h2>{{.Title}}</h2>{{if .Hint}}<p class="hint">{{.Hint}}</p>{{end}}<form method="post" action="{{.Action}}"{{if .Multi}} enctype="multipart/form-data"{{end}}{{if .Confirm}} data-confirm="{{.Confirm}}"{{end}}>{{csrf $}}<div class="form-grid">{{template "fields" .}}</div><button type="submit"{{if .Danger}} class="danger"{{end}}>{{.Button}}</button></form></section>{{end}}</div>{{end}}{{end}}
+
+{{define "links"}}{{if .}}<div class="actions">{{range .}}<a class="button{{if not .Main}} ghost{{end}}" href="{{.Href}}">{{.Label}}</a>{{end}}</div>{{end}}{{end}}
+
+{{define "notices"}}{{range .}}<p class="notice {{.Kind}}">{{.Text}}</p>{{end}}{{end}}
+
+{{define "facts"}}{{if .}}<section class="card"><dl class="facts">{{range .}}<dt>{{.Label}}</dt><dd>{{template "cell" .Value}}</dd>{{end}}</dl></section>{{end}}{{end}}
+
+{{define "history"}}{{if .}}<details class="history"><summary>History</summary><div class="table-wrap"><table><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Detail</th></tr></thead><tbody>{{range .}}<tr><td>{{datetime .CreatedAt}}</td><td>{{.Actor}}</td><td>{{.Action}}</td><td>{{.Detail}}</td></tr>{{end}}</tbody></table></div></details>{{end}}{{end}}
